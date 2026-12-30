@@ -57,6 +57,68 @@
   function genreName(b) { return META && META.genres[b[7]] ? META.genres[b[7]][0] : "Lainnya"; }
   function statusName(b) { return META && META.statuses[b[6]] ? META.statuses[b[6]] : "Tamat"; }
   function tagNames(b) { return (b[8] || []).map((i) => (META.tags[i] ? META.tags[i][0] : "")).filter(Boolean); }
+  function chipsHtml(b, limit) {
+    const seen = new Set();
+    const out = [];
+    for (const raw of [genreName(b)].concat(tagNames(b))) {
+      const label = String(raw || "").trim();
+      const key = label.toLocaleLowerCase("id").replace(/\s*(?:[&/·,|]|\bdan\b)\s*/g, " & ").replace(/\s+/g, " ").trim();
+      if (!key || seen.has(key)) continue;
+      seen.add(key);
+      out.push(label);
+      if (limit && out.length >= limit) break;
+    }
+    return '<div class="chips">' + out.map((t) => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>";
+  }
+  function bookFallback(b, extra) {
+    let h = 0;
+    const seed = String(b[0] || "") + "|" + genreName(b);
+    for (let i = 0; i < seed.length; i++) h = (h * 31 + seed.charCodeAt(i)) >>> 0;
+    const palette = [345, 178, 222, 265, 28, 150, 198, 315, 12, 245];
+    const genre = genreName(b);
+    let base = 0;
+    for (let i = 0; i < genre.length; i++) base = (base * 17 + genre.charCodeAt(i)) >>> 0;
+    const hue = palette[(base + (h % 3)) % palette.length];
+    const col = (s, l) => "hsl(" + hue + " " + s + "% " + l + "%)";
+    return '<div class="cover-fallback' + (extra ? " " + extra : "") + '" role="img" aria-label="Ilustrasi buku">' +
+      '<svg viewBox="0 0 180 240" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">' +
+        '<path d="M10 3h160a7 7 0 0 1 7 7v220a7 7 0 0 1-7 7H10a5 5 0 0 1-5-5V8a5 5 0 0 1 5-5z" fill="' + col(32, 22) + '"/>' +
+        '<path d="M18 7h152v223H18z" fill="#f4e9d3"/>' +
+        '<path d="M168 10v219M171 11v218M20 229h150M20 232h147" fill="none" stroke="#cdbb9e" stroke-width=".8"/>' +
+        '<path d="M8 1h157a6 6 0 0 1 6 6v213a6 6 0 0 1-6 6H8a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z" fill="' + col(36, 34) + '"/>' +
+        '<path d="M22 1h143a6 6 0 0 1 6 6v130L22 1z" fill="#fff" opacity=".07"/>' +
+        '<path d="M8 1h14v225H8a6 6 0 0 1-6-6V7a6 6 0 0 1 6-6z" fill="' + col(38, 24) + '"/>' +
+        '<path d="M8 2v223" stroke="#fff" stroke-opacity=".18" stroke-width="1.5"/>' +
+        '<path d="M22 2v223" stroke="#000" stroke-opacity=".3" stroke-width="2"/>' +
+        '<path d="M24 2v223" stroke="#fff" stroke-opacity=".13"/>' +
+        '<path d="M3 24h18M3 202h18" stroke="#f3e3c3" stroke-opacity=".45" stroke-width="1.2"/>' +
+        '<rect x="33" y="15" width="126" height="197" rx="5" fill="none" stroke="#000" stroke-opacity=".25" transform="translate(0 1)"/>' +
+        '<rect x="33" y="14" width="126" height="197" rx="5" fill="none" stroke="#f6e8cc" stroke-opacity=".65" stroke-width="1.2"/>' +
+        '<rect x="38" y="19" width="116" height="187" rx="3" fill="none" stroke="#f6e8cc" stroke-opacity=".28"/>' +
+        '<path d="M96 43l4 5-4 5-4-5zM96 174l3 4-3 4-3-4z" fill="#f6e8cc" opacity=".75"/>' +
+        '<path d="M68 48h20m16 0h20M76 178h13m14 0h13" stroke="#f6e8cc" stroke-opacity=".55" stroke-linecap="round"/>' +
+        '<circle cx="96" cy="113" r="35" fill="' + col(36, 29) + '" stroke="#f6e8cc" stroke-opacity=".4"/>' +
+        '<g fill="none" stroke="#000" stroke-opacity=".25" stroke-width="2.2" stroke-linejoin="round" transform="translate(0 1.5)"><path d="M96 101c-7-6-16-8-25-7v37c10-1 18 1 25 7 7-6 15-8 25-7V94c-9-1-18 1-25 7z"/></g>' +
+        '<path d="M96 101c-7-6-16-8-25-7v37c10-1 18 1 25 7 7-6 15-8 25-7V94c-9-1-18 1-25 7z" fill="#f6e8cc" fill-opacity=".08" stroke="#f6e8cc" stroke-width="2.2" stroke-linejoin="round"/>' +
+        '<path d="M96 101v37M77 103c5 0 9 1 13 4m-13 4c5 0 9 1 13 4m-13 4c5 0 9 1 13 4" fill="none" stroke="#f6e8cc" stroke-opacity=".85" stroke-width="1.5" stroke-linecap="round"/>' +
+        '<path d="M105 94h10v25l-5-4-5 4z" fill="#f6e8cc" opacity=".9"/>' +
+        '<path d="M132 226h11v14l-5.5-4-5.5 4z" fill="#f6e8cc"/>' +
+        '<path d="M43 29q7 0 7-5M149 29q-7 0-7-5M43 196q7 0 7 5M149 196q-7 0-7 5" fill="none" stroke="#f6e8cc" stroke-opacity=".6"/>' +
+      '</svg></div>';
+  }
+  function bookNode(b, extra) {
+    const tmp = document.createElement("template");
+    tmp.innerHTML = bookFallback(b, extra);
+    return tmp.content.firstElementChild;
+  }
+  function bindSheetCovers(box) {
+    box.querySelectorAll("img[data-cover-id]").forEach((img) => {
+      img.addEventListener("error", () => {
+        const b = BOOKS.find((x) => x[0] === img.dataset.coverId);
+        if (b) img.replaceWith(bookNode(b));
+      });
+    });
+  }
   function novelUrl(b) {
     if (b[1] === 1) {
       const id = String(b[0]).replace(/^jj:/, "");
@@ -180,7 +242,6 @@
     el.dataset.id = b[0];
     const src = b[1] === 1 ? "JJWXC" : "52shuku";
     const cover = b[10] || "";
-    const tags = tagNames(b).slice(0, 3);
     const pages = b[5] ? fmt(b[5]) + " hal." : "";
     const savedOn = saved.includes(b[0]);
     el.innerHTML =
@@ -192,7 +253,7 @@
         '<div class="cover-wrap">' +
           (cover
             ? '<img class="cover" src="' + esc(cover) + '" alt="" loading="lazy" referrerpolicy="no-referrer">'
-            : '<div class="cover-fallback"><b>' + esc(b[2]) + "</b><small>" + esc(src) + "</small></div>") +
+            : bookFallback(b)) +
         "</div>" +
         '<div class="info">' +
           '<div class="pills">' +
@@ -202,7 +263,7 @@
           "</div>" +
           '<h2 class="title">' + esc(b[2]) + "</h2>" +
           '<p class="author">' + esc(b[4] || "Penulis tidak diketahui") + "</p>" +
-          '<div class="chips"><span class="chip">' + esc(genreName(b)) + "</span>" + tags.map((t) => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>" +
+          chipsHtml(b, 4) +
           '<p class="syn" data-syn>' + esc(b[11] || "Memuat sinopsis…") + "</p>" +
           '<button type="button" class="more" data-more>Baca selengkapnya</button>' +
         "</div>" +
@@ -217,10 +278,7 @@
     const img = el.querySelector("img.cover");
     if (img) {
       img.addEventListener("error", () => {
-        const fb = document.createElement("div");
-        fb.className = "cover-fallback";
-        fb.innerHTML = "<b>" + esc(b[2]) + "</b><small>" + esc(src) + "</small>";
-        img.replaceWith(fb);
+        img.replaceWith(bookNode(b));
         const amb = el.querySelector(".ambient");
         if (amb && amb.tagName === "IMG") {
           const fb = document.createElement("div");
@@ -365,14 +423,15 @@
     const body = $("syn-body");
     const src = b[1] === 1 ? "JJWXC" : "52shuku";
     const cover = b[10]
-      ? '<img src="' + esc(b[10]) + '" alt="" referrerpolicy="no-referrer">'
-      : '<div class="cover-fallback"><b>' + esc(src) + "</b></div>";
+      ? '<img src="' + esc(b[10]) + '" alt="" referrerpolicy="no-referrer" data-cover-id="' + esc(b[0]) + '">'
+      : bookFallback(b);
     body.innerHTML =
       '<div class="syn-hero">' + cover +
         "<div><h3>" + esc(b[2]) + "</h3><p class=\"author\">" + esc(b[4] || "") + "</p>" +
         '<div class="pills"><span class="pill">' + src + "</span>" + (b[5] ? '<span class="pill">' + fmt(b[5]) + " hal.</span>" : "") + '<span class="pill">' + esc(statusName(b)) + "</span></div></div></div>" +
-      '<div class="chips"><span class="chip">' + esc(genreName(b)) + "</span>" + tagNames(b).map((t) => '<span class="chip">' + esc(t) + "</span>").join("") + "</div>" +
+      chipsHtml(b) +
       '<p class="syn-full" id="syn-full">Memuat sinopsis…</p>';
+    bindSheetCovers(body);
     $("syn-read").href = novelUrl(b);
     $("syn-copy").onclick = () => copyText(novelUrl(b));
     openSheet("sheet-syn");
@@ -391,11 +450,12 @@
     box.innerHTML = saved.map((id) => {
       const b = bookById(id);
       if (!b) return "";
-      const img = b[10] ? '<img src="' + esc(b[10]) + '" alt="" referrerpolicy="no-referrer">' : '<div class="saved-ph">Novel</div>';
+      const img = b[10] ? '<img src="' + esc(b[10]) + '" alt="" referrerpolicy="no-referrer" data-cover-id="' + esc(b[0]) + '">' : bookFallback(b);
       return '<div class="saved-item" data-id="' + esc(id) + '">' + img +
         "<div><h3>" + esc(b[2]) + "</h3><p>" + esc(b[4] || "") + " · " + (b[1] === 1 ? "JJWXC" : "52shuku") + "</p></div>" +
         '<div class="saved-actions"><a href="' + esc(novelUrl(b)) + '" target="_blank" rel="noopener noreferrer">Buka</a><button type="button" data-unsave="' + esc(id) + '">Hapus</button></div></div>';
     }).join("");
+    bindSheetCovers(box);
   }
 
   function paintTagPicker(q) {
