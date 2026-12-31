@@ -53,6 +53,24 @@
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
+
+  function atlasAuthorQuery(raw) {
+    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
+    if (!s || /^(tidak tercatat|penulis tidak tercatat|penulis tidak diketahui|anonim|unknown|-|—)$/i.test(s)) return "";
+    var m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
+    if (m) return m[1].replace(/\s+/g, "");
+    var dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
+    if (dup && dup[1].toLowerCase() === dup[2].toLowerCase()) return dup[1].trim();
+    return s;
+  }
+
+  function atlasAuthorHtml(raw, fallback) {
+    const q = atlasAuthorQuery(raw);
+    if (!q) return esc(raw || fallback || "");
+    return '<a class="author-link" href="https://charlesskidd.github.io/baihe-gacha/penulis.html?q=' +
+      encodeURIComponent(q) + '&amp;exact=1" target="_blank" rel="noopener noreferrer" title="Buka di Atlas Penulis">' +
+      esc(raw) + '</a>';
+  }
   function fmt(n) { return Number(n || 0).toLocaleString("id-ID"); }
   function genreName(b) { return META && META.genres[b[7]] ? META.genres[b[7]][0] : "Lainnya"; }
   function statusName(b) { return META && META.statuses[b[6]] ? META.statuses[b[6]] : "Tamat"; }
@@ -248,7 +266,7 @@
             '<span class="pill">' + esc(statusName(b)) + "</span>" +
           "</div>" +
           '<h2 class="title">' + esc(b[2]) + "</h2>" +
-          '<p class="author">' + esc(b[4] || "Penulis tidak diketahui") + "</p>" +
+          '<p class="author">' + atlasAuthorHtml(b[4], "Penulis tidak diketahui") + "</p>" +
           chipsHtml(b, 4) +
           '<p class="syn" data-syn>' + esc(b[11] || "Memuat sinopsis…") + "</p>" +
           '<button type="button" class="more" data-more>Baca selengkapnya</button>' +
@@ -413,12 +431,13 @@
       : bookFallback(b, "hc-mini hc-syn");
     body.innerHTML =
       '<div class="syn-hero">' + cover +
-        "<div><h3>" + esc(b[2]) + "</h3><p class=\"author\">" + esc(b[4] || "") + "</p>" +
+        "<div><h3>" + esc(b[2]) + "</h3><p class=\"author\">" + atlasAuthorHtml(b[4], "") + "</p>" +
         '<div class="pills"><span class="pill">' + src + "</span>" + (b[5] ? '<span class="pill">' + fmt(b[5]) + " hal.</span>" : "") + '<span class="pill">' + esc(statusName(b)) + "</span></div></div></div>" +
       chipsHtml(b) +
       '<p class="syn-full" id="syn-full">Memuat sinopsis…</p>';
     bindSheetCovers(body);
     $("syn-read").href = novelUrl(b);
+    $("syn-kembaran").href = "https://charlesskidd.github.io/baihe-gacha/kembaran.html?id=" + encodeURIComponent(String(b[0]));
     $("syn-copy").onclick = () => copyText(novelUrl(b));
     openSheet("sheet-syn");
     synopsisOf(b).then((text) => {

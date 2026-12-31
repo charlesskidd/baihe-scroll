@@ -575,3 +575,10 @@ html[data-theme="light"] .toast { background: #161823; color: #fff; }
     border-radius: 18px 18px 22px 22px;
   }
 }
+
+.author-link { color: inherit; text-decoration: underline; text-underline-offset: 3px; overflow-wrap: anywhere; }
+.author-link:hover, .author-link:focus-visible { color: var(--text); text-decoration-thickness: 2px; }
+.syn-hero > div { min-width: 0; flex: 1; overflow-wrap: anywhere; }
+.syn-foot { flex-wrap: wrap; }
+.syn-foot .syn-kembaran { flex: 1 1 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--rose); background: rgba(254,44,85,.10); color: var(--text); }
+.syn-foot .syn-kembaran:hover { background: rgba(254,44,85,.20); }
