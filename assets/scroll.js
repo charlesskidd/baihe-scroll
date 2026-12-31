@@ -1,5 +1,5 @@
 (() => {
-  const LS_THEME = "baihe_scroll_theme";
+  const LS_THEME = "baihe_scroll_theme_v2";
   const LS_SAVED = "baihe_scroll_saved_v1";
   const INITIAL = 12;
   const BATCH = 10;
@@ -151,10 +151,10 @@
     toast("Tautan disalin");
   }
 
-  function theme() { return document.documentElement.getAttribute("data-theme") === "light" ? "light" : "dark"; }
-  function setTheme(t) {
+  function theme() { return document.documentElement.getAttribute("data-theme") === "dark" ? "dark" : "light"; }
+  function setTheme(t, persist = false) {
     document.documentElement.setAttribute("data-theme", t);
-    try { localStorage.setItem(LS_THEME, t); } catch {}
+    if (persist) { try { localStorage.setItem(LS_THEME, t); } catch {} }
     const meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute("content", t === "light" ? "#FFFFFF" : "#000000");
   }
@@ -561,7 +561,7 @@
     $("btn-filter").addEventListener("click", openFilter);
     $("btn-saved").addEventListener("click", () => { renderSaved(); $("import-box").hidden = true; openSheet("sheet-saved"); });
     $("btn-lib").addEventListener("click", () => openSheet("sheet-lib"));
-    $("btn-theme").addEventListener("click", () => setTheme(theme() === "light" ? "dark" : "light"));
+    $("btn-theme").addEventListener("click", () => setTheme(theme() === "light" ? "dark" : "light", true));
     $("sheet-backdrop").addEventListener("click", closeSheets);
     document.querySelectorAll("[data-close]").forEach((b) => b.addEventListener("click", closeSheets));
     $("btn-up").addEventListener("click", () => go(-1));
