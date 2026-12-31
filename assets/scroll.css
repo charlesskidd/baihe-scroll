@@ -582,3 +582,15 @@ html[data-theme="light"] .toast { background: #161823; color: #fff; }
 .syn-foot { flex-wrap: wrap; }
 .syn-foot .syn-kembaran { flex: 1 1 100%; box-sizing: border-box; min-height: 44px; border: 1px solid var(--rose); background: rgba(254,44,85,.10); color: var(--text); }
 .syn-foot .syn-kembaran:hover { background: rgba(254,44,85,.20); }
+
+/* Keterbacaan Sinopsis Penuh */
+#syn-body { padding: 18px; }
+div#syn-full { white-space: normal; font-size: 15px; line-height: 1.75; margin: 14px 0; color: var(--text); overflow-wrap: anywhere; }
+div#syn-full > p { margin: 0 0 12px; font-size: 15px; line-height: 1.75; }
+div#syn-full > p:last-child { margin-bottom: 0; }
+.syn-foot { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+.syn-foot .btn { width: 100%; box-sizing: border-box; min-height: 42px; }
+.syn-foot .syn-kembaran { grid-row: auto; }
+.syn-foot [hidden] { display: none !important; }
+#sheet-syn .sheet-foot.syn-foot #syn-read { order: -2; }
+.syn-foot #syn-copy { order: -1; }

@@ -423,6 +423,27 @@
     ["sheet-filter", "sheet-saved", "sheet-syn", "sheet-lib"].forEach((id) => { $(id).hidden = true; });
   }
 
+  function synopsisParagraphs(text) {
+    const t = String(text || "").replace(/\r/g, "").trim();
+    const out = [];
+    t.split(/\n+/).map(x => x.trim()).filter(Boolean).forEach(line => {
+      if (line.length <= 320) { out.push(line); return; }
+      const sentences = line.match(/(?:[^.!?…。！？]|[.!?…]+(?=[^\s.!?…"”’)\]]))+(?:[.!?…。！？]+["”’」』)\]]*|$)|[.!?…。！？]+["”’」』)\]]*/g) || [line];
+      let cur = "", count = 0;
+      sentences.forEach(sentence => {
+        sentence = sentence.trim();
+        if (!sentence) return;
+        cur += (cur ? " " : "") + sentence;
+        count++;
+        if (count >= 3 || (count >= 2 && cur.length >= 180) || cur.length >= 260) {
+          out.push(cur); cur = ""; count = 0;
+        }
+      });
+      if (cur) out.push(cur);
+    });
+    return out.map(x => "<p>" + esc(x) + "</p>").join("");
+  }
+
   function openSyn(b) {
     const body = $("syn-body");
     const src = b[1] === 1 ? "JJWXC" : "52shuku";
@@ -434,15 +455,25 @@
         "<div><h3>" + esc(b[2]) + "</h3><p class=\"author\">" + atlasAuthorHtml(b[4], "") + "</p>" +
         '<div class="pills"><span class="pill">' + src + "</span>" + (b[5] ? '<span class="pill">' + fmt(b[5]) + " hal.</span>" : "") + '<span class="pill">' + esc(statusName(b)) + "</span></div></div></div>" +
       chipsHtml(b) +
-      '<p class="syn-full" id="syn-full">Memuat sinopsis…</p>';
+      '<div class="syn-full" id="syn-full"><p>Memuat sinopsis…</p></div>';
     bindSheetCovers(body);
-    $("syn-read").href = novelUrl(b);
+    const atlas = $("syn-atlas");
+    const atlasQuery = atlasAuthorQuery(b[4]);
+    if (atlas) {
+      atlas.hidden = !atlasQuery;
+      if (atlasQuery) atlas.href = "https://charlesskidd.github.io/baihe-gacha/penulis.html?q=" + encodeURIComponent(atlasQuery) + "&exact=1";
+      else atlas.removeAttribute("href");
+    }
+    const read = novelUrl(b);
+    $("syn-read").hidden = !read;
+    $("syn-copy").hidden = !read;
+    $("syn-read").href = read || "#";
     $("syn-kembaran").href = "https://charlesskidd.github.io/baihe-gacha/kembaran.html?id=" + encodeURIComponent(String(b[0]));
     $("syn-copy").onclick = () => copyText(novelUrl(b));
     openSheet("sheet-syn");
     synopsisOf(b).then((text) => {
       const el = $("syn-full");
-      if (el) el.textContent = text;
+      if (el) el.innerHTML = synopsisParagraphs(text);
     });
   }
 
