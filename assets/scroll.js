@@ -30,7 +30,7 @@
   let currentIndex = 0;
 
   const LIBS = [
-    ["Baihe Book", "https://charlesskidd.github.io/baihe-book/"],
+    ["Baihe 52shuku", "https://charlesskidd.github.io/baihe-book/"],
     ["Baihe New Book", "https://charlesskidd.github.io/baihe-new-book/"],
     ["Baihe Arsip", "https://charlesskidd.github.io/baihe-arsip/"],
     ["52shuku Arsip", "https://charlesskidd.github.io/52shuku-arsip/"],
