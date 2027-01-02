@@ -31,12 +31,12 @@
 
   const LIBS = [
     ["Baihe 52shuku", "https://charlesskidd.github.io/baihe-book/"],
+    ["Baihe JJWXC", "https://charlesskidd.github.io/baihe-jjwxc/"],
     ["Baihe New Book", "https://charlesskidd.github.io/baihe-new-book/"],
     ["Baihe Arsip", "https://charlesskidd.github.io/baihe-arsip/"],
     ["52shuku Arsip", "https://charlesskidd.github.io/52shuku-arsip/"],
-    ["Baihe Scroll", "https://charlesskidd.github.io/baihe-scroll/"],
     ["Arsip Grok Bot", "https://charlesskidd.github.io/arsipgrokbot/"],
-    ["Baihe JJWXC", "https://charlesskidd.github.io/baihe-jjwxc/"],
+    ["Baihe Scroll", "https://charlesskidd.github.io/baihe-scroll/"],
     ["Baihe Gacha", "https://charlesskidd.github.io/baihe-gacha/"],
   ];
 
