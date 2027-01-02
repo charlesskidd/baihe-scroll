@@ -126,7 +126,7 @@
   function novelUrl(b) {
     if (b[1] === 1) {
       const id = String(b[0]).replace(/^jj:/, "");
-      return "https://m.jjwxc.net/book2/" + id + "/1";
+      return "https://m.jjwxc.net/book2/" + id;
     }
     return b[9] || "";
   }
@@ -461,6 +461,7 @@
     $("syn-read").hidden = !read;
     $("syn-copy").hidden = !read;
     $("syn-read").href = read || "#";
+    $("syn-read").textContent = /jjwxc\.net/i.test(String(read)) ? "Baca di JJWXC" : (/52shuku\.net/i.test(String(read)) ? "Baca di 52shuku" : "Baca");
     $("syn-copy").onclick = () => copyText(novelUrl(b));
     openSheet("sheet-syn");
     synopsisOf(b).then((text) => {
