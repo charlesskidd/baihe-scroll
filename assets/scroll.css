@@ -594,3 +594,12 @@ div#syn-full > p:last-child { margin-bottom: 0; }
 .syn-foot [hidden] { display: none !important; }
 #sheet-syn .sheet-foot.syn-foot #syn-read { order: -2; }
 .syn-foot #syn-copy { order: -1; }
+
+.slide-inner { padding-right: 16px; }
+.scroll-two { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:12px; }
+.scroll-two > * { display:flex; align-items:center; justify-content:center; min-height:44px; border-radius:12px; border:1px solid rgba(128,128,128,.45); background:rgba(255,255,255,.9); color:#161823; font:inherit; font-size:14px; font-weight:700; text-decoration:none; cursor:pointer; box-sizing:border-box; }
+.scroll-two > .scroll-two-read { background:#1877f2; border-color:#1877f2; color:#fff; }
+.syn { cursor:pointer; }
+.more { display:block; cursor:pointer; font-weight:500; }
+.syn[aria-expanded="true"] { display:block; -webkit-line-clamp:unset; overflow-y:auto; max-height:48vh; overscroll-behavior:contain; font-size:18px; line-height:1.8; }
+.syn[aria-expanded="true"] p { margin:0 0 1.1em; }

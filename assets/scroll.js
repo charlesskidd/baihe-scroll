@@ -46,30 +46,14 @@
       return Array.isArray(v) ? v.filter((x) => typeof x === "string") : [];
     } catch { return []; }
   }
-  function persistSaved() {
-    try { localStorage.setItem(LS_SAVED, JSON.stringify(saved)); } catch {}
-    $("saved-count").textContent = String(saved.length);
-  }
+  function persistSaved() {}
+
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
   }
 
-  function atlasAuthorQuery(raw) {
-    var s = String(raw == null ? "" : raw).replace(/\s+/g, " ").trim();
-    if (!s || /^(tidak tercatat|penulis tidak tercatat|penulis tidak diketahui|anonim|unknown|-|—)$/i.test(s)) return "";
-    var m = s.match(/[（(]([^()（）]*[\u3400-\u9fff][^()（）]*)[)）]/);
-    if (m) return m[1].replace(/\s+/g, "");
-    var dup = s.match(/^(.*?)\s*[（(]([^()（）]+)[)）]\s*$/);
-    if (dup && dup[1].toLowerCase() === dup[2].toLowerCase()) return dup[1].trim();
-    return s;
-  }
-
   function atlasAuthorHtml(raw, fallback) {
-    const q = atlasAuthorQuery(raw);
-    if (!q) return esc(raw || fallback || "");
-    return '<a class="author-link" href="https://charlesskidd.github.io/baihe-gacha/penulis.html?q=' +
-      encodeURIComponent(q) + '&amp;exact=1" target="_blank" rel="noopener noreferrer" title="Buka di Atlas Penulis">' +
-      esc(raw) + '</a>';
+    return esc(raw || fallback || "");
   }
   function fmt(n) { return Number(n || 0).toLocaleString("id-ID"); }
   function genreName(b) { return META && META.genres[b[7]] ? META.genres[b[7]][0] : "Lainnya"; }
@@ -268,16 +252,13 @@
           '<h2 class="title">' + esc(b[2]) + "</h2>" +
           '<p class="author">' + atlasAuthorHtml(b[4], "Penulis tidak diketahui") + "</p>" +
           chipsHtml(b, 4) +
-          '<p class="syn" data-syn>' + esc(b[11] || "Memuat sinopsis…") + "</p>" +
-          '<button type="button" class="more" data-more>Baca selengkapnya</button>' +
+          '<div class="syn" data-syn tabindex="0" aria-expanded="false">' + esc(b[11] || "Memuat sinopsis…") + "</div>" +
+          '<span class="more" data-more>Ketuk untuk baca lengkap</span>' +
+          '<div class="scroll-two">' +
+            '<a class="scroll-two-read" href="' + esc(novelUrl(b)) + '" target="_blank" rel="noopener noreferrer">Baca</a>' +
+            '<button type="button" data-act="copy">Salin Tautan</button>' +
+          '</div>' +
         "</div>" +
-      "</div>" +
-      '<div class="rail">' +
-        '<button type="button" data-act="save" class="' + (savedOn ? "is-saved" : "") + '" aria-label="Simpan"><span class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg></span><span class="lbl">Simpan</span></button>' +
-        '<button type="button" data-act="syn" aria-label="Sinopsis"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 3h7l5 5v13H7z"/><path d="M14 3v5h5"/><path d="M9 13h6M9 17h6"/></svg></span><span class="lbl">Sinopsis</span></button>' +
-        '<button type="button" data-act="copy" aria-label="Salin"><span class="ico"><svg viewBox="0 0 24 24"><path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/></svg></span><span class="lbl">Salin</span></button>' +
-        '<button type="button" data-act="read" aria-label="Baca"><span class="ico"><svg viewBox="0 0 24 24"><path d="M7 17L17 7"/><path d="M8 7h9v9"/></svg></span><span class="lbl">Baca</span></button>' +
-        '<button type="button" data-act="rand" aria-label="Acak"><span class="ico"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M8 8h.01M16 8h.01M12 12h.01M8 16h.01M16 16h.01"/></svg></span><span class="lbl">Acak</span></button>' +
       "</div>";
     const img = el.querySelector("img.cover");
     if (img) {
@@ -360,7 +341,10 @@
     slide.dataset.synLoaded = "1";
     synopsisOf(b).then((text) => {
       const p = slide.querySelector("[data-syn]");
-      if (p) p.textContent = text;
+      if (p) {
+        if (p.getAttribute("aria-expanded") === "true") p.innerHTML = synopsisParagraphs(text);
+        else p.textContent = text;
+      }
     });
   }
 
@@ -420,7 +404,7 @@
   }
   function closeSheets() {
     $("sheet-backdrop").hidden = true;
-    ["sheet-filter", "sheet-saved", "sheet-syn", "sheet-lib"].forEach((id) => { $(id).hidden = true; });
+    ["sheet-filter", "sheet-syn", "sheet-lib"].forEach((id) => { $(id).hidden = true; });
   }
 
   function synopsisParagraphs(text) {
@@ -457,18 +441,10 @@
       chipsHtml(b) +
       '<div class="syn-full" id="syn-full"><p>Memuat sinopsis…</p></div>';
     bindSheetCovers(body);
-    const atlas = $("syn-atlas");
-    const atlasQuery = atlasAuthorQuery(b[4]);
-    if (atlas) {
-      atlas.hidden = !atlasQuery;
-      if (atlasQuery) atlas.href = "https://charlesskidd.github.io/baihe-gacha/penulis.html?q=" + encodeURIComponent(atlasQuery) + "&exact=1";
-      else atlas.removeAttribute("href");
-    }
     const read = novelUrl(b);
     $("syn-read").hidden = !read;
     $("syn-copy").hidden = !read;
     $("syn-read").href = read || "#";
-    $("syn-kembaran").href = "https://charlesskidd.github.io/baihe-gacha/kembaran.html?id=" + encodeURIComponent(String(b[0]));
     $("syn-copy").onclick = () => copyText(novelUrl(b));
     openSheet("sheet-syn");
     synopsisOf(b).then((text) => {
@@ -559,7 +535,6 @@
       });
     });
     $("btn-filter").addEventListener("click", openFilter);
-    $("btn-saved").addEventListener("click", () => { renderSaved(); $("import-box").hidden = true; openSheet("sheet-saved"); });
     $("btn-lib").addEventListener("click", () => openSheet("sheet-lib"));
     $("btn-theme").addEventListener("click", () => setTheme(theme() === "light" ? "dark" : "light", true));
     $("sheet-backdrop").addEventListener("click", closeSheets);
@@ -607,36 +582,26 @@
       draft.tags = draft.tags.filter((x) => x !== Number(b.dataset.untag));
       paintTagPicker($("f-tag-q").value);
     });
-    $("saved-list").addEventListener("click", (e) => {
-      const b = e.target.closest("[data-unsave]");
-      if (!b) return;
-      toggleSave(b.getAttribute("data-unsave"));
-      renderSaved();
-    });
-    $("btn-export").addEventListener("click", async () => {
-      const text = JSON.stringify(saved);
-      try { await navigator.clipboard.writeText(text); toast("Backup disalin"); }
-      catch { toast("Backup disalin"); }
-    });
-    $("btn-import").addEventListener("click", () => { $("import-box").hidden = !$("import-box").hidden; });
-    $("import-go").addEventListener("click", () => {
-      try {
-        const v = JSON.parse($("import-text").value);
-        if (!Array.isArray(v)) throw new Error("bad");
-        const ids = new Set(BOOKS.map((b) => b[0]));
-        v.forEach((id) => { if (typeof id === "string" && ids.has(id) && !saved.includes(id)) saved.push(id); });
-        persistSaved();
-        renderSaved();
-        toast("Backup diimpor");
-      } catch { toast("Backup tidak valid"); }
-    });
-
     feed.addEventListener("click", (e) => {
       const slide = e.target.closest(".slide");
       if (!slide) return;
       const b = BOOKS[order[Number(slide.dataset.index)]];
       if (!b) return;
-      if (e.target.closest("[data-more]") || e.target.closest('[data-act="syn"]')) { openSyn(b); return; }
+      if (e.target.closest("[data-more]") || e.target.closest("[data-syn]")) {
+        const syn = slide.querySelector("[data-syn]");
+        const expanded = syn.getAttribute("aria-expanded") !== "true";
+        syn.setAttribute("aria-expanded", String(expanded));
+        if (expanded) {
+          synopsisOf(b).then(text => {
+            if (slide.dataset.synLoaded && BOOKS[order[Number(slide.dataset.index)]] === b && syn.getAttribute("aria-expanded") === "true")
+              syn.innerHTML = synopsisParagraphs(text || b[11] || "Sinopsis belum tersedia.");
+          });
+        } else if (syn.textContent) {
+          syn.textContent = syn.textContent;
+        }
+        slide.querySelector("[data-more]").textContent = expanded ? "Ketuk untuk meringkas" : "Ketuk untuk baca lengkap";
+        return;
+      }
       const act = e.target.closest("[data-act]");
       if (!act) return;
       const kind = act.getAttribute("data-act");
@@ -644,6 +609,12 @@
       if (kind === "copy") copyText(novelUrl(b));
       if (kind === "read") window.open(novelUrl(b), "_blank", "noopener");
       if (kind === "rand") rebuildOrder();
+    });
+
+    feed.addEventListener("keydown", (e) => {
+      if ((e.key === "Enter" || e.key === " ") && e.target.matches("[data-syn]")) {
+        e.preventDefault(); e.target.click();
+      }
     });
 
     let scrollTick = false;
